@@ -7,6 +7,12 @@ function log(msg,cls='n'){const d=document.createElement('div');d.className=cls;
 
 async function post(path,body){
   if(sim||ROLE==='viewer')return;
+  if(FB_URL){ // kirim perintah lewat Firebase, ESP32 membacanya berkala
+    const f=path==='/api/pump'?{pump:body.state}:path==='/api/heater'?{heater:body.state}:body;
+    try{await fetch(FB_URL+'/'+FB_NODE+'/cmd.json',{method:'PATCH',body:JSON.stringify(f)});}
+    catch(e){log('Gagal kirim perintah ke Firebase','a');}
+    return;
+  }
   try{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json','X-Token':TOKEN},body:JSON.stringify(body)});
     if(r.status===401)logout();}
   catch(e){log('Gagal kirim perintah ke ESP32','a');}
@@ -19,7 +25,7 @@ worker.onmessage=({data:m})=>{
   if(m.ok){S=m.data;online=true;sim=false;}else{online=false;sim=true;simulate();}
   render();
 };
-worker.postMessage({api:API,token:TOKEN,ms:POLL_MS});
+worker.postMessage({api:API,token:TOKEN,ms:POLL_MS,fb:FB_URL,node:FB_NODE});
 
 function simulate(){ // demo tampilan tanpa ESP32
   S.temp+=(S.heater?0.15:-0.06)+(Math.random()-.5)*.05;
@@ -33,7 +39,8 @@ function simulate(){ // demo tampilan tanpa ESP32
 
 function render(){
   $('link').className='dot '+(online?'on':'sim');
-  $('linkTxt').textContent=online?'ESP32 ONLINE':'SIMULASI (ESP32 tidak terdeteksi)';
+  const stale=online&&S.t&&Date.now()-S.t>120000;
+  $('linkTxt').textContent=!online?'SIMULASI (data tidak terdeteksi)':stale?'DATA LAMA (ESP32 mati?)':FB_URL?'FIREBASE ONLINE':'ESP32 ONLINE';
   $('clock').textContent=new Date().toLocaleTimeString('id-ID');
   $('vTemp').textContent=S.temp.toFixed(1)+' °C';
   $('vLvl').textContent=Math.round(S.level)+' %';
@@ -62,12 +69,15 @@ function render(){
    ['tHi',S.temp>cfg.tOff+2,'TT-101 suhu air terlalu tinggi']].forEach(([k,v,m])=>{
     if(v)act.push(m);
     if(v!==!!alarms[k]){alarms[k]=v;log(v?'ALARM '+m:m.split(' ')[0]+' kembali normal',v?'a':'n');}});
+  const ac=$('alarmCount');ac.textContent=act.length;ac.hidden=!act.length;
+  const lv=$('liveBadge');lv.textContent=online?'LIVE':'SIM';lv.className='bd'+(online?'':' yel');
   const b=$('banner');
   if(act.length){b.className='alarm';b.textContent='ALARM - '+act.join(' | ');}
   else if(man){b.className='warn';b.textContent='PERINGATAN - mode MANUAL aktif, logika otomatis dinonaktifkan';}
   else{b.className='';b.textContent='NORMAL - tidak ada alarm aktif';}
 
   hist.push([(S.temp-15)*4,S.level]);if(hist.length>60)hist.shift();
+  recLocal(S);
   drawTrend();
 }
 
