@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login - HMI Smart Plant</title>
+<link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+<header>UNIT 101 - SISTEM KONTROL AQUARIUM</header>
+<div class="wrap">
+  <div class="box">
+    <h1>LOGIN OPERATOR</h1>
+    <form id="f" autocomplete="on">
+      <label>Nama pengguna<input id="u" name="username" autocomplete="username" required autofocus></label>
+      <label>Kata sandi<input id="p" name="password" type="password" autocomplete="current-password" required></label>
+      <div id="msg" role="alert"></div>
+      <button id="go" type="submit">Masuk</button>
+    </form>
+    <div class="hint" id="hint">Hubungkan ke jaringan ESP32, lalu masuk dengan akun operator.</div>
+  </div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>
