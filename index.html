@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMI Aquarium - Unit 101</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>UNIT 101 - SISTEM KONTROL AQUARIUM</h1>
+  <span class="pill"><span class="dot" id="link"></span><span id="linkTxt">OFFLINE</span></span>
+  <span class="pill" id="who">-</span>
+  <span class="pill" id="clock">--:--:--</span>
+  <button id="logout" style="flex:none">Keluar</button>
+</header>
+<div id="banner">NORMAL - tidak ada alarm aktif</div>
+<main>
+  <section class="box">
+    <h2>PROSES - Unit 101 (P&amp;ID)</h2>
+    <svg viewBox="0 0 800 400" role="img" aria-label="Diagram proses aquarium">
+      <path class="pipe" d="M140 300 H250"/><path class="pipe" d="M310 300 H420"/><path class="pipe" d="M480 300 H520"/>
+      <g><path class="flowline" d="M140 300 H250"/><path class="flowline" d="M310 300 H420"/><path class="flowline" d="M480 300 H520"/></g>
+
+      <rect x="40" y="200" width="100" height="150" fill="#1a1e22" stroke="#9aa6b1" stroke-width="2"/>
+      <rect x="42" y="240" width="96" height="108" fill="#2a6fa3"/>
+      <text x="90" y="376" text-anchor="middle" class="tag">T-101 Tandon Air</text>
+
+      <circle cx="280" cy="300" r="30" fill="#1a1e22" stroke="var(--stop)" stroke-width="4" id="pumpC"/>
+      <path d="M268 286 L296 300 L268 314 Z" fill="var(--stop)" id="pumpT"/>
+      <text x="280" y="352" text-anchor="middle" class="tag">P-101 Pompa Isi</text>
+      <text x="280" y="368" text-anchor="middle" class="val" id="pumpS">STOP</text>
+
+      <path d="M435 286 L465 314 L465 286 L435 314 Z" fill="#1a1e22" stroke="var(--stop)" stroke-width="3" id="valve"/>
+      <text x="450" y="340" text-anchor="middle" class="tag">XV-101</text>
+
+      <!-- aquarium A-101 -->
+      <rect x="520" y="150" width="240" height="204" fill="#1a1e22" stroke="#9aa6b1" stroke-width="3"/>
+      <rect id="water" x="522" y="352" width="236" height="0" fill="#2a6fa3" opacity=".85"/>
+      <text x="640" y="376" text-anchor="middle" class="tag">A-101 Aquarium</text>
+
+      <!-- heater HTR-101 -->
+      <rect id="htr" x="560" y="225" width="12" height="100" rx="6" fill="var(--stop)"/>
+      <text x="566" y="215" text-anchor="middle" class="tag">HTR-101</text>
+      <text x="566" y="344" text-anchor="middle" class="val" id="htrS" style="fill:var(--dim)">OFF</text>
+
+      <!-- TT-101 sensor suhu (DS18B20) -->
+      <line x1="700" y1="200" x2="700" y2="270" stroke="#9aa6b1" stroke-width="3"/>
+      <circle cx="700" cy="180" r="18" fill="#1a1e22" stroke="#9aa6b1" stroke-width="2"/>
+      <text x="700" y="177" text-anchor="middle" class="tag" style="font-size:9px">TT</text>
+      <text x="700" y="188" text-anchor="middle" class="tag" style="font-size:9px">101</text>
+      <text x="722" y="132" text-anchor="end" class="val" id="vTemp">-- °C</text>
+      <text x="722" y="116" text-anchor="end" class="tag">Suhu air</text>
+
+      <!-- LT-101 sensor level (ultrasonik) -->
+      <rect x="600" y="132" width="40" height="14" fill="#1a1e22" stroke="#9aa6b1" stroke-width="2"/>
+      <circle cx="620" cy="100" r="18" fill="#1a1e22" stroke="#9aa6b1" stroke-width="2"/>
+      <line x1="620" y1="118" x2="620" y2="132" stroke="#9aa6b1"/>
+      <text x="620" y="97" text-anchor="middle" class="tag" style="font-size:9px">LT</text>
+      <text x="620" y="108" text-anchor="middle" class="tag" style="font-size:9px">101</text>
+      <text x="646" y="98" class="val" id="vLvl">-- %</text>
+      <text x="646" y="112" class="tag">Level air</text>
+    </svg>
+  </section>
+  <aside class="side">
+    <section class="box"><h2>MODE KONTROL</h2>
+      <div class="fp"><div class="btns"><button id="bAuto">AUTO</button><button id="bMan">MANUAL</button></div></div>
+    </section>
+    <section class="box"><h2>P-101 Pompa Isi</h2>
+      <div class="fp">
+        <div class="row"><span>Status</span><b id="fpPump">STOP</b></div>
+        <div class="btns"><button id="pOn">START</button><button id="pOff">STOP</button></div>
+        <div class="row"><span>SP level isi &lt;</span><span><input type="number" id="spLvl" value="30" min="0" max="100"> %</span></div>
+      </div>
+    </section>
+    <section class="box"><h2>HTR-101 Pemanas</h2>
+      <div class="fp">
+        <div class="row"><span>Status</span><b id="fpHtr">OFF</b></div>
+        <div class="btns"><button id="hOn">ON</button><button id="hOff">OFF</button></div>
+        <div class="row"><span>Nyala jika suhu &lt;</span><span><input type="number" id="spTOn" value="26" min="10" max="40"> °C</span></div>
+        <div class="row"><span>Mati jika suhu &gt;</span><span><input type="number" id="spTOff" value="28" min="10" max="40"> °C</span></div>
+        <button id="save">Simpan setpoint</button>
+      </div>
+    </section>
+  </aside>
+  <div class="bottom">
+    <section class="box"><h2>TREND (60 sampel terakhir)</h2>
+      <canvas id="trend" width="900" height="170"></canvas>
+      <div class="leg"><span><i style="background:#f2b01e"></i>Suhu air (skala 15-40 °C)</span><span><i style="background:#3aa0e8"></i>Level air %</span></div>
+    </section>
+    <section class="box"><h2>DAFTAR ALARM &amp; EVENT</h2><div id="alist"></div></section>
+  </div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/trend.js"></script>
+<script src="js/hmi.js"></script>
+</body>
+</html>
