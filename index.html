@@ -46,14 +46,17 @@
       <path d="M435 286 L465 314 L465 286 L435 314 Z" fill="#1a1e22" stroke="var(--stop)" stroke-width="3" id="valve"/>
       <text x="450" y="340" text-anchor="middle" class="tag">XV-101</text>
 
+      <!-- aquarium A-101 -->
       <rect x="520" y="150" width="240" height="204" fill="#1a1e22" stroke="#9aa6b1" stroke-width="3"/>
       <rect id="water" x="522" y="352" width="236" height="0" fill="#2a6fa3" opacity=".85"/>
       <text x="640" y="376" text-anchor="middle" class="tag">A-101 Aquarium</text>
 
+      <!-- heater HTR-101 -->
       <rect id="htr" x="560" y="225" width="12" height="100" rx="6" fill="var(--stop)"/>
       <text x="566" y="215" text-anchor="middle" class="tag">HTR-101</text>
       <text x="566" y="344" text-anchor="middle" class="val" id="htrS" style="fill:var(--dim)">OFF</text>
 
+      <!-- TT-101 sensor suhu (DS18B20) -->
       <line x1="700" y1="200" x2="700" y2="270" stroke="#9aa6b1" stroke-width="3"/>
       <circle cx="700" cy="180" r="18" fill="#1a1e22" stroke="#9aa6b1" stroke-width="2"/>
       <text x="700" y="177" text-anchor="middle" class="tag" style="font-size:9px">TT</text>
@@ -61,6 +64,7 @@
       <text x="722" y="132" text-anchor="end" class="val" id="vTemp">-- °C</text>
       <text x="722" y="116" text-anchor="end" class="tag">Suhu air</text>
 
+      <!-- LT-101 sensor level (ultrasonik) -->
       <rect x="600" y="132" width="40" height="14" fill="#1a1e22" stroke="#9aa6b1" stroke-width="2"/>
       <circle cx="620" cy="100" r="18" fill="#1a1e22" stroke="#9aa6b1" stroke-width="2"/>
       <line x1="620" y1="118" x2="620" y2="132" stroke="#9aa6b1"/>
@@ -84,4 +88,33 @@
     <section class="box"><h2>HTR-101 Pemanas</h2>
       <div class="fp">
         <div class="row"><span>Status</span><b id="fpHtr">OFF</b></div>
-        <div class="btns"><button id="hOn">ON</button><button
+        <div class="btns"><button id="hOn">ON</button><button id="hOff">OFF</button></div>
+        <div class="row"><span>Nyala jika suhu &lt;</span><span><input type="number" id="spTOn" value="26" min="10" max="40"> °C</span></div>
+        <div class="row"><span>Mati jika suhu &gt;</span><span><input type="number" id="spTOff" value="28" min="10" max="40"> °C</span></div>
+        <button id="save">Simpan setpoint</button>
+      </div>
+    </section>
+  </aside>
+  <div class="bottom">
+    <section class="box" data-v="dashboard live"><h2>TREND (60 sampel terakhir)</h2>
+      <canvas id="trend" width="900" height="170"></canvas>
+      <div class="leg"><span><i style="background:#f2b01e"></i>Suhu air (skala 15-40 °C)</span><span><i style="background:#3aa0e8"></i>Level air %</span></div>
+    </section>
+    <section class="box" data-v="dashboard alarm"><h2>DAFTAR ALARM &amp; EVENT</h2><div id="alist"></div></section>
+  </div>
+  <section class="box hist" data-v="riwayat"><h2>RIWAYAT DATA</h2>
+    <div class="htools"><select id="hLimit" aria-label="Jumlah data"><option value="100">100 data</option><option value="500">500 data</option><option value="1000">1000 data</option></select>
+      <button id="hRefresh">Muat ulang</button><button id="hCsv">Download CSV</button><span id="hInfo"></span></div>
+    <div class="twrap"><table><thead><tr><th>Waktu</th><th>Suhu (°C)</th><th>Level (%)</th><th>Pompa</th><th>Pemanas</th></tr></thead><tbody id="hBody"></tbody></table></div>
+  </section>
+</main>
+</div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/trend.js"></script>
+<script src="js/history.js"></script>
+<script src="js/hmi.js"></script>
+<script src="js/nav.js"></script>
+</body>
+</html>
