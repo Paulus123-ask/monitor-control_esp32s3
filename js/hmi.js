@@ -65,10 +65,10 @@ function render(){
   $('fOn').className=S.fan?'act run':'';$('fOff').className=!S.fan?'act stp':'';
 
   const act=[];
-  [['lvl',S.level<cfg.level-(alarms.lvl?5:10),'LT-101 level air rendah'],   // ganti
-   ['tLo',S.temp<20,'TT-101 suhu air terlalu rendah'],                      // ganti
-   ['tHi',S.temp>cfg.tOn+2,'TT-101 suhu air terlalu tinggi']].forEach(([k,v,m])=>{   // ganti
-    if(v)act.push(m);                                                       // biarkan
+  [['lvl',S.level<cfg.level-(alarms.lvl?5:10),'LT-101 level air rendah'],
+   ['tLo',S.temp<20,'TT-101 suhu air terlalu rendah'],
+   ['tHi',S.temp>cfg.tOn+2,'TT-101 suhu air terlalu tinggi']].forEach(([k,v,m])=>{
+    if(v)act.push(m);
     if(v!==!!alarms[k]){alarms[k]=v;log(v?'ALARM '+m:m.split(' ')[0]+' kembali normal',v?'a':'n');}});
   const ac=$('alarmCount');ac.textContent=act.length;ac.hidden=!act.length;
   const lv=$('liveBadge');lv.textContent=online?'LIVE':'SIM';lv.className='bd'+(online?'':' yel');
@@ -92,7 +92,5 @@ $('fOn').onclick=()=>cmd('/api/fan',{state:true},{fan:true});
 $('fOff').onclick=()=>cmd('/api/fan',{state:false},{fan:false});
 $('save').onclick=()=>{cfg={level:+$('spLvl').value,tOn:+$('spTOn').value};
   post('/api/settings',{levelMin:cfg.level,tempOn:cfg.tOn});log('Setpoint disimpan','n');};
-
-log('HMI dimulai','n');
 
 log('HMI dimulai','n');
