@@ -1,5 +1,5 @@
 let S={temp:27,level:70,pump:false,fan:false,mode:'auto'};
-let cfg={level:30,tOn:30,tOff:28};
+let cfg={level:30,tOn:30};
 let online=false,sim=true,alarms={},lastPump=0;
 
 function log(msg,cls='n'){const d=document.createElement('div');d.className=cls;
