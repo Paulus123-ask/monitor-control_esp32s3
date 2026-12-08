@@ -3,9 +3,11 @@ let mq=null;
 if(MQTT_URL&&typeof mqtt!=='undefined'){
   mq=mqtt.connect(MQTT_URL,{clientId:'web-'+Math.random().toString(16).slice(2,8),username:MQTT_USER||undefined,password:MQTT_PASS||undefined,reconnectPeriod:3000});
   mq.on('connect',()=>mq.subscribe([MQTT_PREFIX+'/state',MQTT_PREFIX+'/status']));
+    let espOn=false;
   mq.on('message',(t,p)=>{
     const s=p.toString();
-    if(t.endsWith('/status')){if(s!=='online')onData({ok:false,status:0});return;}
+    if(t.endsWith('/status')){espOn=s==='online';if(!espOn)onData({ok:false,status:0});return;}
+    if(!espOn)return;   // abaikan data lama saat ESP32 mati
     try{const d=JSON.parse(s);d.t=Date.now();onData({ok:true,status:200,data:d});}catch(e){}
   });
   mq.on('close',()=>onData({ok:false,status:0}));
