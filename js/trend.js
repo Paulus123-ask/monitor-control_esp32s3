@@ -78,7 +78,7 @@ function drawTrend(){
 
   // garis setpoint (seperti alert di aplikasi trading)
   if(typeof cfg!=='undefined'){
-    const lines=cs.ser==='temp'?[[cfg.tOn,'Kipas ON']  ,[cfg.tOff,'Kipas OFF']]:[[cfg.level,'Pompa isi']];
+    const lines=cs.ser==='temp'?[[cfg.tOn,'Kipas ON']]:[[cfg.level,'Pompa isi']];
     g.setLineDash([4,4]);g.textAlign='left';g.textBaseline='bottom';
     lines.forEach(([v,lb])=>{if(v<lo||v>hi)return;const y=Math.round(Y(v))+.5;
       g.strokeStyle='#f2b01e99';g.beginPath();g.moveTo(pL,y);g.lineTo(w-pR,y);g.stroke();
