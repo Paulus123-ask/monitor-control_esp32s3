@@ -19,7 +19,7 @@ async function post(path,body){
 // Data masuk dari MQTT (live.js) atau polling HTTP lewat Web Worker
 function onData(m){
   if(m.status===401)return logout();
-  if(m.ok){S=m.data;online=true;sim=false;}else{online=false;sim=true;simulate();}
+  if(m.ok){S=m.data;online=true;sim=false;if(S.spLevel!=null)cfg.level=S.spLevel;if(S.spTemp!=null)cfg.tOn=S.spTemp;}else{online=false;sim=true;simulate();}
   render();
 }
 if(!MQTT_URL){
@@ -56,11 +56,12 @@ function render(){
   $('pumpS').textContent=S.pump?'RUN':'STOP';$('pumpS').style.fill=S.pump?'var(--run)':'var(--dim)';
   $('fanS').textContent=S.fan?'ON':'OFF';$('fanS').style.fill=S.fan?'var(--run)':'var(--dim)';
   $('fpPump').textContent=S.pump?'RUN':'STOP';$('fpFan').textContent=S.fan?'ON':'OFF';
+  $('spLvlTxt').textContent=cfg.level+' %';$('spTempTxt').textContent=cfg.tOn+' °C';
 
   const man=S.mode==='manual',ro=ROLE==='viewer';
   $('bAuto').className=man?'':'act mode';$('bMan').className=man?'act mode':'';
   ['pOn','pOff','fOn','fOff'].forEach(i=>$(i).disabled=!man||ro);
-  ['bAuto','bMan','save'].forEach(i=>$(i).disabled=ro);
+  ['bAuto','bMan'].forEach(i=>$(i).disabled=ro);
   $('pOn').className=S.pump?'act run':'';$('pOff').className=!S.pump?'act stp':'';
   $('fOn').className=S.fan?'act run':'';$('fOff').className=!S.fan?'act stp':'';
 
@@ -90,7 +91,5 @@ $('pOn').onclick=()=>cmd('/api/pump',{state:true},{pump:true});
 $('pOff').onclick=()=>cmd('/api/pump',{state:false},{pump:false});
 $('fOn').onclick=()=>cmd('/api/fan',{state:true},{fan:true});
 $('fOff').onclick=()=>cmd('/api/fan',{state:false},{fan:false});
-$('save').onclick=()=>{cfg={level:+$('spLvl').value,tOn:+$('spTOn').value};
-  post('/api/settings',{levelMin:cfg.level,tempOn:cfg.tOn});log('Setpoint disimpan','n');};
 
 log('HMI dimulai','n');
